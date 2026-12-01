@@ -20,23 +20,26 @@ Official deadline: `2026-12-01T23:59:59Z`
 - [x] Sanitized live-call evidence draft saved locally.
 - [x] Dashboard and receipt screenshots inspected.
 
-## External gates that require explicit action-time confirmation or user control
+## External gates
 
-- [ ] Create the public GitHub repository and push the candidate.
-- [ ] Publish a working or reviewer-access URL.
+- [x] Create the public GitHub repository and push the candidate.
+- [x] Publish a reviewer-access URL:
+  `https://github.com/eddiezhan/telegraph-vendorpay-guard#reviewer-quickstart`.
 - [ ] Confirm the GitHub username on the submission form.
 - [x] Star `github.com/telegraphprotocol/bounties`.
 - [x] Fund one disposable testnet payer with Sepolia ETH and test USDC.
-- [x] Execute one paid `TRANSACTION_RISK_GENERAL` request and preserve its local receipt header.
-- [ ] Obtain the Epoch 96 delivery and Merkle proof for the receipt hash.
-- [ ] Record the 2–5 minute demo at the public working URL.
+- [x] Execute one escrow-funded `TRANSACTION_RISK_GENERAL` request and preserve
+  its local receipt header.
+- [x] Obtain the Epoch 96 delivery record and 10-step Merkle proof.
+- [x] Record the 3 minute 41 second demo and commit it to the public repository.
 - [ ] Submit the Apps & Agents entry before the deadline.
 
-The live testnet request was accepted through Telegraph escrow for `$0.01`.
-The ledger exposed an unbilled `10000` uUSDC charge, but Epoch 96 had not yet
-been recorded when last checked. Its redacted evidence is stored in
-`evidence/live-call.json` with status `pending_epoch_finalization`. An unchecked
-external gate must not be represented as complete.
+The live testnet request was accepted through Telegraph escrow for a nominal
+`$0.01`. The initial ledger read exposed an unbilled `10000` uUSDC amount. At
+`2026-12-02T05:08:54+08:00`, the Epoch 96 delivery endpoint returned HTTP 200
+with the delivery record, epoch roots and a 10-step Merkle proof. Sanitized
+records are stored in `evidence/live-call.json` and
+`evidence/epoch-96-proof.json`.
 
 ## Verified form requirements
 

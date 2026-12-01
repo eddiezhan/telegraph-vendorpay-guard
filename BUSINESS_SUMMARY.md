@@ -14,20 +14,23 @@ cycle.
 
 ## Product
 
-A low-latency gate used immediately before a vendor payment:
+A spend-controlled gate used immediately before a vendor payment:
 
 ```text
 agent proposes payment
-→ VendorPay Guard buys ranked risk intelligence
+→ VendorPay Guard requests ranked risk intelligence
 → deterministic policy returns allow, review or block
 → evidence is stored with the receipt
 → calling system executes only on allow
 ```
 
-The initial use case is a fixed $0.01 telegraph check against a configurable
-vendor amount and risk threshold.
+The initial use case is a fixed `$0.01`-capped testnet Telegraph request against
+a configurable vendor amount and risk threshold.
 
-## Commercial model
+## Proposed commercial model
+
+The following packaging is a hypothesis and has not been validated with paying
+customers.
 
 - Usage fee per guarded payment, charged to the agent operator.
 - Higher monthly allowance for multi-step approval, reviewer queues and custom
@@ -39,7 +42,7 @@ The core check is deliberately simple. The value is policy enforcement,
 accounting tied to the returned receipt, and integration at the last mile of an
 autonomous purchase.
 
-## Evidence required before claiming traction
+## Evidence currently available
 
 - One accepted paid Telegraph request on the stated testnet.
 - The receipt, signal hash and epoch delivery Merkle proof retained with the

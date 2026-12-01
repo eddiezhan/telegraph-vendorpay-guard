@@ -20,14 +20,19 @@ Submit the request. Show the completed pipeline:
 - payer and signal hash;
 - decoded receipt header.
 
-The request is an actual x402 escrow purchase on Ethereum Sepolia, not a
-recorded API response. State the network on screen.
+The request is an accepted x402 escrow testnet request on Ethereum Sepolia, not
+a recorded API response. State the network on screen.
 
 For escrow, there is no transaction hash in the receipt header. Show the
 epoch-specific delivery and Merkle proof from
 `/v1/blocks/<epoch_id>/deliveries/<receipt_hash>` when that proof is available.
 Until the epoch block is recorded, label the request as accepted but not yet
 final.
+
+The delivered recording was captured before epoch 96 closed and therefore
+shows the proof as pending. The epoch later returned HTTP 200 with the delivery
+record, epoch roots and a 10-step Merkle proof; see
+`evidence/epoch-96-proof.json`.
 
 ## 1:15–1:35 — policy
 
@@ -46,5 +51,5 @@ Show the `POST /api/evaluate` request and explain the one-line integration point
 for an agent runtime.
 
 Say and caption this distinction explicitly: the Base transfer is sample
-transaction input, the `$0.01` Telegraph request is the actual Sepolia escrow
-payment, and the `$42` vendor payment is never executed by this demo.
+transaction input, the `$0.01` Telegraph request is the accepted Sepolia escrow
+testnet request, and the `$42` vendor payment is never executed by this demo.

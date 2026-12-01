@@ -1,10 +1,10 @@
 # VendorPay Guard
 
 VendorPay Guard is a payment-authorization service for autonomous agents. It
-buys a live, ranked transaction-risk answer through Telegraph's x402 API using
-escrow by default, applies a deterministic spend policy, and stores the payer,
-signal and receipt header beside the vendor request it authorized. The `exact`
-scheme remains available as an explicit opt-in.
+requests a live, ranked transaction-risk answer through Telegraph's x402 API
+using escrow by default, applies a deterministic spend policy, and stores the
+payer, signal and receipt header beside the vendor request it authorized. The
+`exact` scheme remains available as an explicit opt-in.
 
 The included web console is a working operator surface. The same logic can be
 called by an agent before releasing a vendor payment.
@@ -13,9 +13,9 @@ called by an agent before releasing a vendor payment.
 
 An autonomous procurement agent can move money quickly, but many agents either
 trust a vendor without checking the payment or skip checks when no API key is
-configured. VendorPay Guard makes the check an HTTP purchase with no account or
+configured. VendorPay Guard makes the check an HTTP request with no account or
 API key, caps the intelligence spend before signing, and produces an audit
-record that an operator can inspect after the purchase.
+record that an operator can inspect after the request.
 
 ## Run
 
@@ -39,20 +39,24 @@ trial.
 
 ## Reviewer quickstart
 
-- Paid testnet evidence:
+- Accepted testnet request and epoch proof:
   [`evidence/live-call.json`](evidence/live-call.json)
+  and [`evidence/epoch-96-proof.json`](evidence/epoch-96-proof.json)
 - UI evidence:
   [`screenshots/dashboard.png`](screenshots/dashboard.png) and
   [`screenshots/live-receipt.png`](screenshots/live-receipt.png)
-- Demo: `demo/vendorpay-guard-demo.mp4`
+- Demo: [`demo/vendorpay-guard-demo.mp4`](demo/vendorpay-guard-demo.mp4)
 - Reproduce without a network payment: `npm ci && npm test`
 - Browser smoke test: set `CHROMIUM_PATH` to a local Chrome/Chromium binary,
   then run `npm run verify`
 
-The recorded testnet purchase paid `10,000 uUSDC` (`$0.01`) through Telegraph
-escrow and returned a receipt header for epoch 96. The public evidence records
-the ledger readback and the epoch proof URL. Its status changes from accepted
-to finalized only after the independent delivery proof returns successfully.
+The Telegraph devnode accepted a `10,000 uUSDC` (`$0.01`) escrow-funded testnet
+request and returned a receipt header for epoch 96. At
+`2026-12-02T05:08:54+08:00`, the epoch delivery endpoint returned HTTP 200 with
+the delivery record, epoch roots and a 10-step Merkle proof. The response is
+retained in `evidence/epoch-96-proof.json`. This proves protocol delivery
+recording. Production adoption, external demand and execution of the separate
+vendor payment are not claimed.
 
 ## API
 
@@ -89,9 +93,9 @@ The demo never sends the external vendor payment. An `allow` result is an
 authorization returned to the calling system.
 
 The editable sample is a Base transaction description. It is risk input, not
-an executed vendor payment. The paid intelligence request runs separately on
-Telegraph's Ethereum Sepolia escrow path. The demo does not execute the vendor
-payment on either network.
+an executed vendor payment. The x402 escrow request runs separately on
+Telegraph's Ethereum Sepolia path. The demo does not execute the vendor payment
+on either network.
 
 ### `GET /api/evidence?limit=20`
 
@@ -117,7 +121,7 @@ npm run verify
 `npm run verify` uses `playwright-core` plus a local Chrome/Chromium. Set
 `CHROMIUM_PATH` if the browser is not at the platform default.
 
-After a real paid evaluation, rerun `npm run demo` and inspect both
+After an accepted testnet evaluation, rerun `npm run demo` and inspect both
 `data/evidence.jsonl` and the dashboard. Live evidence is not committed.
 
 ## Security boundaries
@@ -132,9 +136,6 @@ After a real paid evaluation, rerun `npm run demo` and inspect both
 ## Submission status
 
 This repository is the candidate implementation for Telegraph Protocol H2,
-Apps & Agents. A submission must be paired with a public runbook, a 2–5 minute
-demo, and a real testnet request/receipt. The node accepted one escrow-funded
-testnet request and returned a receipt header. Epoch 96 had not yet been
-recorded when last checked, so `evidence/live-call.json` records the response as
-pending final delivery proof. External publication remains tracked in
-`SUBMISSION.md`.
+Apps & Agents. The public package includes a runbook, a 3 minute 41 second
+demo, an accepted escrow-funded testnet request and the epoch-96 delivery proof.
+The form submission status remains tracked in `SUBMISSION.md`.

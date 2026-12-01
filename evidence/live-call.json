@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "telegraph-live-testnet-call",
-  "status": "pending_epoch_finalization",
+  "status": "epoch_proof_available",
   "network": "Ethereum Sepolia",
   "networkId": "eip155:11155111",
   "nodeUrl": "https://devnode.telegraphprotocol.com",
@@ -13,7 +13,7 @@
   },
   "intent": "TRANSACTION_RISK_GENERAL",
   "paymentScheme": "escrow",
-  "payer": "0xd067…cece1",
+  "payer": "0xd067\u2026cece1",
   "minerId": "20260828",
   "receiptMiner": "6255",
   "risk": {
@@ -39,19 +39,32 @@
     "chargedThisBlockUusdc": "10000"
   },
   "epochProof": {
-    "status": "pending",
+    "status": "available",
     "method": "GET",
     "url": "https://devnode.telegraphprotocol.com/v1/blocks/96/deliveries/0x6c24330c8854ccad57431be6e357e94cf0ae15f744ef505c6f22550e61408a9e",
-    "checkedAt": "2026-12-01T20:07:12Z",
-    "httpStatus": 404,
-    "error": "no block recorded for this epoch"
+    "checkedAt": "2026-12-01T21:08:54Z",
+    "httpStatus": 200,
+    "responseFile": "evidence/epoch-96-proof.json",
+    "epochId": 96,
+    "deliveryReceiptHash": "0x6c24330c8854ccad57431be6e357e94cf0ae15f744ef505c6f22550e61408a9e",
+    "deliveryPayer": "0xd067d63e2f6ca87b14b855ca483ed2cc827cece1",
+    "deliveryMinerId": "6255",
+    "deliveryIntent": "TRANSACTION_RISK_GENERAL",
+    "deliveryUsdc": 10000,
+    "deliveryClass": "paid_consumer",
+    "rankingRound": 96,
+    "deliveriesRoot": "0x37e200bbd923dcea7fc0ff55f86dcffd43ea37a6ec21dc93a8dd964477708695",
+    "blockDataRoot": "0x7ebc366818b9492f34db2c3a0a8bebc9caef350918f9f317d7c639fa369acc54",
+    "protocolStateRoot": "0x4743d2f056143442477e761171ea621d36f1c60dae5fe1cab05c0bf33d26c1ac",
+    "proofDepth": 10
   },
   "redactions": [
     "private key omitted",
-    "payer address shortened",
+    "vendor request report shortens the payer address; the public epoch proof contains the full disposable testnet payer address",
     "vendor payload omitted",
-    "raw payment response and receipt body omitted",
+    "raw payment signature and raw receipt body omitted",
     "provider evidence and reasoning text omitted"
   ],
-  "claimBoundary": "The node accepted the escrow-funded request and exposed an unbilled 10000 uUSDC charge. Final settlement remains unproven until the epoch delivery and Merkle proof are available."
+  "claimBoundary": "The Telegraph devnode accepted the escrow-funded testnet request and later returned the epoch-96 delivery record and a 10-step Merkle proof. This proves the protocol recorded the delivery; it does not prove production adoption, external customer demand, or execution of the separate $42 vendor payment.",
+  "costLabel": "nominal testnet charge recorded by the devnode"
 }
