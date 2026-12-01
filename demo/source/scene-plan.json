@@ -1,0 +1,92 @@
+[
+  {
+    "id": "cover",
+    "minDuration": 6.4,
+    "caption": "One auditable risk check before an autonomous agent releases a vendor payment.",
+    "narration": "Autonomous agents can move money faster than people can review it. VendorPay Guard adds one auditable risk check immediately before an agent releases a vendor payment."
+  },
+  {
+    "id": "problem",
+    "minDuration": 9.0,
+    "caption": "A budget check does not inspect the vendor, destination, or transaction risk.",
+    "narration": "Budget approval answers whether an agent can spend. It does not answer whether this vendor, transaction, or destination is risky right now. Adding a new risk API key can also delay small agent purchases."
+  },
+  {
+    "id": "workflow",
+    "minDuration": 9.0,
+    "caption": "Request, buy intelligence, apply policy, persist evidence, then return a decision.",
+    "narration": "The flow is simple. The agent submits the vendor request. VendorPay Guard buys ranked transaction intelligence, applies a deterministic policy, stores the evidence, and returns allow, review, or block."
+  },
+  {
+    "id": "console",
+    "minDuration": 9.5,
+    "caption": "Working operator console: $0.01 cap, escrow rail, and a 65 risk threshold.",
+    "narration": "This is the working operator console. The request is a forty-two-dollar DataForge invoice. The per-check cap is one cent, the rail is escrow, and the operator threshold is sixty-five."
+  },
+  {
+    "id": "boundaries",
+    "minDuration": 9.5,
+    "caption": "$42 is sample risk input. $0.01 is the live testnet intelligence call. No vendor transfer is executed.",
+    "narration": "The forty-two-dollar vendor invoice is sample risk input. The one-cent Telegraph call is real testnet activity. VendorPay Guard does not execute the vendor payment. It returns an authorization for the calling system."
+  },
+  {
+    "id": "escrow",
+    "minDuration": 9.5,
+    "caption": "TRANSACTION_RISK_GENERAL over x402 escrow, capped before signing.",
+    "narration": "The integration uses the transaction-risk-general intent. The x402 client handles the payment challenge, enforces the cap before signing, and retries with escrow. This accepted call ran on Ethereum Sepolia testnet."
+  },
+  {
+    "id": "intelligence",
+    "minDuration": 10.5,
+    "caption": "Telegraph selected miner 20260828. The returned risk is LOW with score 0.",
+    "narration": "Telegraph selected miner twenty twenty-six zero eight two eight, PREFLIGHT Infrastructure Signals. The receipt names miner six two five five. The returned risk level is low, with a score of zero."
+  },
+  {
+    "id": "latency",
+    "minDuration": 9.5,
+    "caption": "Observed once: 9,564 ms full application call and 445 ms intelligence duration.",
+    "narration": "The full application call took nine point five six four seconds. The intelligence payload reports four hundred forty-five milliseconds. This is one observed testnet result, not a latency benchmark."
+  },
+  {
+    "id": "decision",
+    "minDuration": 10.5,
+    "caption": "0 is below threshold 65, so the policy returns ALLOW as an authorization for the caller.",
+    "narration": "The deterministic policy compares zero with threshold sixty-five and returns allow. The response does not attach the underlying risk signals, so the gate uses the returned level and score. Allow authorizes the caller. No forty-two-dollar transfer occurs here."
+  },
+  {
+    "id": "evidence",
+    "minDuration": 10.5,
+    "caption": "The decision is persisted with request, miner, risk, payer, hashes, latency, and receipt.",
+    "narration": "The audit record binds the request, miner, risk answer, payer, cost, decision, signal hash, receipt hash, and latency. The sanitized evidence remains on disk and is reproducible after a restart."
+  },
+  {
+    "id": "policy",
+    "minDuration": 9.5,
+    "caption": "A deterministic matrix handles risky, ambiguous, and lower-risk responses.",
+    "narration": "The policy blocks high, critical, severe, or threshold-meeting scores. Medium and elevated risk go to review, as do unsupported response shapes. Lower risk can proceed."
+  },
+  {
+    "id": "tests",
+    "minDuration": 10.0,
+    "caption": "Remote verification on agent-free-01: 10/10 tests passed and the browser check reported no errors.",
+    "narration": "On agent-free-01, the full test suite passed ten of ten. Both syntax checks passed. Playwright verified the dashboard with no browser errors, confirming a working operator surface."
+  },
+  {
+    "id": "run",
+    "minDuration": 10.5,
+    "caption": "Node.js 22+, a funded testnet wallet, npm test, npm start, then localhost:4173.",
+    "narration": "To run it, install dependencies and configure a funded testnet wallet from the environment example. Run npm test, start the service, and open localhost forty-one seventy-three. The verify script repeats the browser check."
+  },
+  {
+    "id": "pending",
+    "minDuration": 12.5,
+    "caption": "Accepted is not final settlement. Epoch 96 still returns HTTP 404.",
+    "narration": "This remains testnet only. The node accepted the escrow-funded request and observed an unbilled ten-thousand-micro-USDC charge. Epoch ninety-six still returns HTTP four zero four, no block recorded. Final epoch proof is pending, and this demo makes no final-settlement claim."
+  },
+  {
+    "id": "close",
+    "minDuration": 7.0,
+    "caption": "VendorPay Guard: a policy-enforced, evidence-backed check before vendor money moves.",
+    "narration": "VendorPay Guard gives autonomous procurement a policy-enforced, evidence-backed risk gate at the last mile. Testnet only. Final epoch proof pending."
+  }
+]

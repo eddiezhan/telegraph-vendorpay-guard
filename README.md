@@ -1,0 +1,140 @@
+# VendorPay Guard
+
+VendorPay Guard is a payment-authorization service for autonomous agents. It
+buys a live, ranked transaction-risk answer through Telegraph's x402 API using
+escrow by default, applies a deterministic spend policy, and stores the payer,
+signal and receipt header beside the vendor request it authorized. The `exact`
+scheme remains available as an explicit opt-in.
+
+The included web console is a working operator surface. The same logic can be
+called by an agent before releasing a vendor payment.
+
+## Why it exists
+
+An autonomous procurement agent can move money quickly, but many agents either
+trust a vendor without checking the payment or skip checks when no API key is
+configured. VendorPay Guard makes the check an HTTP purchase with no account or
+API key, caps the intelligence spend before signing, and produces an audit
+record that an operator can inspect after the purchase.
+
+## Run
+
+Requirements: Node.js 22 or newer.
+
+```bash
+npm install
+cp .env.example .env
+# Put a funded testnet wallet key in .env. Never commit the file.
+npm test
+npm start
+```
+
+Open `http://127.0.0.1:4173`.
+
+The default configuration accepts only the `TRANSACTION_RISK_GENERAL` intent,
+pays at most `$0.01` per evaluation, and stores evidence in
+`data/evidence.jsonl` with mode `0600`. It uses the x402 `escrow` scheme by
+default. Set `PAYMENT_SCHEME=exact` only for a separately funded exact-scheme
+trial.
+
+## Reviewer quickstart
+
+- Paid testnet evidence:
+  [`evidence/live-call.json`](evidence/live-call.json)
+- UI evidence:
+  [`screenshots/dashboard.png`](screenshots/dashboard.png) and
+  [`screenshots/live-receipt.png`](screenshots/live-receipt.png)
+- Demo: `demo/vendorpay-guard-demo.mp4`
+- Reproduce without a network payment: `npm ci && npm test`
+- Browser smoke test: set `CHROMIUM_PATH` to a local Chrome/Chromium binary,
+  then run `npm run verify`
+
+The recorded testnet purchase paid `10,000 uUSDC` (`$0.01`) through Telegraph
+escrow and returned a receipt header for epoch 96. The public evidence records
+the ledger readback and the epoch proof URL. Its status changes from accepted
+to finalized only after the independent delivery proof returns successfully.
+
+## API
+
+### `GET /api/status`
+
+Returns the configured network, public payer address, cap and aggregate counts.
+It never returns the private key.
+
+### `POST /api/evaluate`
+
+```json
+{
+  "vendor": "DataForge API",
+  "amountUsd": 42,
+  "purpose": "30-day API credits",
+  "threshold": 65,
+  "transaction": "{\"chain\":\"base\",\"to\":\"0x…\",\"data\":\"0x…\"}"
+}
+```
+
+The method:
+
+1. validates the vendor request;
+2. calls `POST /engine/v1/ask` with
+   `{"intent":"TRANSACTION_RISK_GENERAL","params":{"transaction":"…"}}`;
+3. lets the x402 client answer a `402` challenge within the configured cap;
+4. applies the threshold policy;
+5. persists the decision, risk answer, signal hash, payer and receipt.
+
+The default payment scheme is `escrow`. Set `PAYMENT_SCHEME=exact` only when
+the Telegraph node offers an exact-scheme challenge for the configured network.
+
+The demo never sends the external vendor payment. An `allow` result is an
+authorization returned to the calling system.
+
+The editable sample is a Base transaction description. It is risk input, not
+an executed vendor payment. The paid intelligence request runs separately on
+Telegraph's Ethereum Sepolia escrow path. The demo does not execute the vendor
+payment on either network.
+
+### `GET /api/evidence?limit=20`
+
+Returns recent decisions newest first.
+
+## Policy
+
+- `critical`, `severe` or `high` risk is blocked.
+- A numeric score equal to or above the operator's threshold is blocked.
+- `medium` or `elevated` risk requires review.
+- Unsupported response shapes require review.
+- Every intelligence payment is capped by `MAX_INTELLIGENCE_SPEND_UUSDC`.
+
+## Validate
+
+```bash
+npm test
+node --check src/server.mjs
+node --check public/app.js
+npm run verify
+```
+
+`npm run verify` uses `playwright-core` plus a local Chrome/Chromium. Set
+`CHROMIUM_PATH` if the browser is not at the platform default.
+
+After a real paid evaluation, rerun `npm run demo` and inspect both
+`data/evidence.jsonl` and the dashboard. Live evidence is not committed.
+
+## Security boundaries
+
+- The server binds to `127.0.0.1`.
+- Request bodies are capped at 64 KiB.
+- Static paths are resolved under `public/`.
+- The browser page uses a restrictive content-security policy.
+- `EVM_PRIVATE_KEY` is read from the environment or ignored `.env` file.
+- The payer can hold only the minimum testnet balance needed for the demo.
+
+## Submission status
+
+This repository is the candidate implementation for Telegraph Protocol H2,
+Apps & Agents. A submission must be paired with a public runbook, a 2–5 minute
+demo, and a real testnet request/receipt. The node accepted one escrow-funded
+testnet request and returned a receipt header. Epoch 96 had not yet been
+recorded when last checked, so `evidence/live-call.json` records the response as
+pending final delivery proof. External publication remains tracked in
+`SUBMISSION.md`.

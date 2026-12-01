@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "kind": "telegraph-live-testnet-call",
+  "status": "pending_epoch_finalization",
+  "network": "Ethereum Sepolia",
+  "networkId": "eip155:11155111",
+  "nodeUrl": "https://devnode.telegraphprotocol.com",
+  "recordedAt": "2026-12-01T19:56:27.952Z",
+  "source": {
+    "recordId": "39b452ff-d119-41d5-89b4-18519b14370c",
+    "rawEvidenceRetainedLocally": "data/evidence.jsonl",
+    "rawEvidenceSha256": "99e0902766ff2a35be7b3f5220fab7c541908d0808170f3ea72bc689ab5d0c6f"
+  },
+  "intent": "TRANSACTION_RISK_GENERAL",
+  "paymentScheme": "escrow",
+  "payer": "0xd067…cece1",
+  "minerId": "20260828",
+  "receiptMiner": "6255",
+  "risk": {
+    "level": "LOW",
+    "score": 0
+  },
+  "decision": "allow",
+  "costUsd": 0.01,
+  "amountUusdc": 10000,
+  "applicationDurationMs": 9564,
+  "intelligenceDurationMs": 445,
+  "signalHash": "0xb022b24e05c3767a7b0b96c1326f48f37e115d84032373efc0ef7b460c9a351d",
+  "receiptHash": "0x6c24330c8854ccad57431be6e357e94cf0ae15f744ef505c6f22550e61408a9e",
+  "epochId": 96,
+  "settlement": "epoch",
+  "chain": "telegraph",
+  "receiptTimestamp": 1796154987,
+  "ledgerObservation": {
+    "checkedAt": "2026-12-01T20:07:12Z",
+    "httpStatus": 200,
+    "activeEpochId": 95,
+    "unbilledUusdc": "10000",
+    "chargedThisBlockUusdc": "10000"
+  },
+  "epochProof": {
+    "status": "pending",
+    "method": "GET",
+    "url": "https://devnode.telegraphprotocol.com/v1/blocks/96/deliveries/0x6c24330c8854ccad57431be6e357e94cf0ae15f744ef505c6f22550e61408a9e",
+    "checkedAt": "2026-12-01T20:07:12Z",
+    "httpStatus": 404,
+    "error": "no block recorded for this epoch"
+  },
+  "redactions": [
+    "private key omitted",
+    "payer address shortened",
+    "vendor payload omitted",
+    "raw payment response and receipt body omitted",
+    "provider evidence and reasoning text omitted"
+  ],
+  "claimBoundary": "The node accepted the escrow-funded request and exposed an unbilled 10000 uUSDC charge. Final settlement remains unproven until the epoch delivery and Merkle proof are available."
+}

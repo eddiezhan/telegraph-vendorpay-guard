@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="VendorPay Guard checks vendor payment risk through Telegraph before an AI agent spends money."
+    />
+    <title>VendorPay Guard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="VendorPay Guard home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>VendorPay Guard</span>
+        </a>
+        <div class="network-pill" id="network-pill">
+          <span class="pulse" aria-hidden="true"></span>
+          <span id="network-label">Connecting</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Spend policy for autonomous agents</p>
+            <h1>Buy from a vendor.<br /><em>Not from a warning sign.</em></h1>
+            <p class="hero-lede">
+              VendorPay Guard buys ranked transaction intelligence for a cent,
+              applies your spend policy, and leaves a receipt before an agent
+              can release a vendor payment.
+            </p>
+          </div>
+          <aside class="guard-card" aria-label="Current guard state">
+            <div class="guard-card-head">
+              <span>Guard status</span>
+              <span class="status-dot" id="guard-status-dot"></span>
+            </div>
+            <strong id="guard-status">Checking payer</strong>
+            <p id="guard-status-detail">
+              Waiting for the local service to report its payment rail.
+            </p>
+            <dl class="mini-grid">
+              <div>
+                <dt>Per-check cap</dt>
+                <dd id="spend-cap">$0.01</dd>
+              </div>
+              <div>
+                <dt>Rail</dt>
+                <dd id="payment-rail">escrow</dd>
+              </div>
+              <div>
+                <dt>Receipt header</dt>
+                <dd>Recorded</dd>
+              </div>
+            </dl>
+          </aside>
+        </section>
+
+        <section class="metrics" aria-label="Evaluation totals">
+          <article>
+            <span class="metric-label">Evaluations</span>
+            <strong id="metric-total">0</strong>
+          </article>
+          <article>
+            <span class="metric-label">Allowed</span>
+            <strong id="metric-allowed">0</strong>
+          </article>
+          <article>
+            <span class="metric-label">Needs review</span>
+            <strong id="metric-review">0</strong>
+          </article>
+          <article>
+            <span class="metric-label">Blocked</span>
+            <strong id="metric-blocked">0</strong>
+          </article>
+          <article>
+            <span class="metric-label">Intelligence spend</span>
+            <strong id="metric-spend">$0.00</strong>
+          </article>
+        </section>
+
+        <section class="workspace">
+          <form class="evaluation-form" id="evaluation-form">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">New authorization</p>
+                <h2>Inspect a vendor payment</h2>
+              </div>
+              <span class="step-badge">01 / 03</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field field-wide">
+                <span>Vendor</span>
+                <input
+                  name="vendor"
+                  value="DataForge API"
+                  maxlength="120"
+                  required
+                />
+              </label>
+              <label class="field">
+                <span>Purchase amount</span>
+                <div class="amount-field">
+                  <span>$</span>
+                  <input
+                    name="amountUsd"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value="42.00"
+                    required
+                  />
+                </div>
+              </label>
+              <label class="field">
+                <span>Block above risk</span>
+                <input
+                  name="threshold"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value="65"
+                  required
+                />
+              </label>
+              <label class="field field-wide">
+                <span>Purpose</span>
+                <input
+                  name="purpose"
+                  value="30-day API credits for the research agent"
+                  maxlength="300"
+                  required
+                />
+              </label>
+              <label class="field field-wide">
+                <span>Transaction evidence</span>
+                <textarea
+                  name="transaction"
+                  rows="6"
+                  maxlength="4000"
+                  required
+                >{"chain":"base","to":"0x198B7B6b6E4f89d0e2A622A378C2D5325E7B6013","data":"0xa9059cbb0000000000000000000000006d31d4dc9586d7fbb4a7eecf9d2f62c21b2b48aa0000000000000000000000000000000000000000000000000000000000989680","requested_by":"procurement-agent"}</textarea>
+                <small>
+                  Paste a transaction, contract call, or vendor payment request.
+                  It is sent only to the configured Telegraph node and kept in
+                  this local evidence log.
+                </small>
+              </label>
+            </div>
+
+            <button class="primary-action" id="evaluate-button" type="submit">
+              <span>Buy intelligence and authorize</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <p class="form-note">
+              One x402 escrow charge of at most
+              <strong id="inline-cap">$0.01</strong> occurs only when you press
+              this button. The vendor payment itself is never sent by this demo.
+            </p>
+          </form>
+
+          <section class="decision-panel" aria-live="polite">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Decision trace</p>
+                <h2>What the agent knows</h2>
+              </div>
+              <span class="step-badge">02 / 03</span>
+            </div>
+
+            <div class="empty-state" id="empty-state">
+              <span class="empty-icon" aria-hidden="true">⌁</span>
+              <h3>No payment evaluated yet</h3>
+              <p>
+                Submit a vendor request to watch the paid intelligence call,
+                policy decision, and receipt appear here.
+              </p>
+            </div>
+
+            <div class="decision-result hidden" id="decision-result">
+              <div class="verdict-row">
+                <span class="verdict" id="verdict">ALLOW</span>
+                <span class="risk-value" id="risk-value">Risk pending</span>
+              </div>
+              <p class="verdict-reason" id="verdict-reason"></p>
+
+              <ol class="pipeline">
+                <li class="complete">
+                  <span>1</span>
+                  <div>
+                    <strong>Request normalized</strong>
+                    <small id="pipeline-request"></small>
+                  </div>
+                </li>
+                <li class="complete">
+                  <span>2</span>
+                  <div>
+                    <strong>Telegraph intelligence purchased</strong>
+                    <small id="pipeline-miner"></small>
+                  </div>
+                </li>
+                <li class="complete">
+                  <span>3</span>
+                  <div>
+                    <strong>Spend policy applied</strong>
+                    <small id="pipeline-policy"></small>
+                  </div>
+                </li>
+              </ol>
+
+              <dl class="receipt-grid">
+                <div>
+                  <dt>Signal</dt>
+                  <dd id="signal-hash">—</dd>
+                </div>
+                <div>
+                  <dt>Receipt hash</dt>
+                  <dd id="receipt-hash">—</dd>
+                </div>
+                <div>
+                  <dt>Payer</dt>
+                  <dd id="payer-address">—</dd>
+                </div>
+                <div>
+                  <dt>Intelligence cost</dt>
+                  <dd id="intelligence-cost">—</dd>
+                </div>
+              </dl>
+
+              <details>
+                <summary>Inspect raw intelligence</summary>
+                <pre id="raw-intelligence"></pre>
+              </details>
+            </div>
+          </section>
+        </section>
+
+        <section class="evidence-section">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Audit trail</p>
+              <h2>Recent decisions</h2>
+            </div>
+            <span class="step-badge">03 / 03</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Vendor</th>
+                  <th>Amount</th>
+                  <th>Risk</th>
+                  <th>Decision</th>
+                  <th>Signal</th>
+                </tr>
+              </thead>
+              <tbody id="evidence-body">
+                <tr>
+                  <td colspan="6" class="table-empty">
+                    Evaluations will appear here.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>VendorPay Guard</span>
+        <span>Paid risk intelligence with an auditable receipt.</span>
+      </footer>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

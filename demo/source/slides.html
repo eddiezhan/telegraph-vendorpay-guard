@@ -1,0 +1,1551 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VendorPay Guard — H2 demo</title>
+    <style>
+      :root {
+        --paper: #f5f1e7;
+        --paper-deep: #e9e2d3;
+        --ink: #151613;
+        --muted: #6b665c;
+        --line: #c9c0ae;
+        --green: #0d7653;
+        --green-deep: #084b37;
+        --lime: #c9f443;
+        --coral: #ff6957;
+        --white: #fffdf7;
+        --mono: "DejaVu Sans Mono", monospace;
+        --sans: "DejaVu Sans", sans-serif;
+        --serif: "DejaVu Serif", serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+      }
+
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: none;
+        padding: 66px 88px 108px;
+        overflow: hidden;
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(rgba(21, 22, 19, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(21, 22, 19, 0.045) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      .slide.active {
+        display: block;
+      }
+
+      .slide:not(.active) {
+        display: none !important;
+      }
+
+      .topline {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        margin-bottom: 34px;
+        border-bottom: 2px solid rgba(21, 22, 19, 0.36);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border: 2px solid var(--ink);
+        border-radius: 50%;
+        background: var(--paper);
+        font-family: var(--serif);
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .scene-label,
+      .source-label,
+      .eyebrow {
+        font-family: var(--mono);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .scene-label {
+        color: var(--muted);
+      }
+
+      .footer {
+        position: absolute;
+        right: 88px;
+        bottom: 31px;
+        left: 88px;
+        z-index: 20;
+        display: flex;
+        justify-content: space-between;
+        padding-top: 15px;
+        border-top: 2px solid rgba(21, 22, 19, 0.35);
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .pending {
+        color: #9a321f;
+        font-weight: 800;
+      }
+
+      .caption {
+        position: absolute;
+        right: 88px;
+        bottom: 81px;
+        left: 88px;
+        z-index: 10;
+        min-height: 54px;
+        padding: 13px 18px 12px;
+        border: 2px solid var(--ink);
+        background: rgba(255, 253, 247, 0.96);
+        font-size: 25px;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1,
+      h2 {
+        font-family: var(--serif);
+        letter-spacing: -0.055em;
+        line-height: 0.97;
+      }
+
+      h1 {
+        font-size: 96px;
+      }
+
+      h2 {
+        font-size: 74px;
+      }
+
+      .lede {
+        color: #46443f;
+        font-size: 28px;
+        line-height: 1.35;
+      }
+
+      .accent {
+        color: var(--coral);
+      }
+
+      .green {
+        color: var(--green);
+      }
+
+      .mono {
+        font-family: var(--mono);
+      }
+
+      .card {
+        border: 2px solid var(--ink);
+        border-radius: 20px;
+        background: rgba(255, 253, 247, 0.92);
+        box-shadow: 0 8px 0 rgba(21, 22, 19, 0.14);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 13px;
+        border: 2px solid var(--ink);
+        border-radius: 99px;
+        background: var(--white);
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .pill::before {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #23a86e;
+        content: "";
+      }
+
+      .scene-cover {
+        padding: 0;
+        background:
+          linear-gradient(90deg, rgba(12, 18, 15, 0.92) 0%, rgba(12, 18, 15, 0.86) 47%, rgba(12, 18, 15, 0.34) 100%),
+          url("../../screenshots/dashboard.png") center / cover;
+        color: var(--white);
+      }
+
+      .scene-cover .cover-copy {
+        position: absolute;
+        top: 102px;
+        left: 104px;
+        width: 1180px;
+      }
+
+      .scene-cover .brand {
+        margin-bottom: 86px;
+      }
+
+      .scene-cover .brand-mark {
+        border-color: var(--white);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .scene-cover h1 {
+        margin-top: 14px;
+        font-size: 150px;
+      }
+
+      .scene-cover h2 {
+        margin-top: 27px;
+        font-size: 78px;
+      }
+
+      .scene-cover .cover-lede {
+        width: 1050px;
+        margin-top: 32px;
+        color: rgba(255, 253, 247, 0.86);
+        font-size: 32px;
+        line-height: 1.35;
+      }
+
+      .scene-cover .cover-chips {
+        display: flex;
+        gap: 14px;
+        margin-top: 45px;
+      }
+
+      .scene-cover .pill {
+        border-color: rgba(255, 253, 247, 0.64);
+        background: rgba(255, 253, 247, 0.09);
+        color: var(--white);
+      }
+
+      .scene-cover .footer {
+        border-color: rgba(255, 253, 247, 0.38);
+        color: rgba(255, 253, 247, 0.74);
+      }
+
+      .scene-cover .caption {
+        border-color: rgba(255, 253, 247, 0.74);
+        background: rgba(12, 18, 15, 0.76);
+        color: var(--white);
+      }
+
+      .problem-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 58px;
+        align-items: center;
+      }
+
+      .problem-left {
+        padding-top: 46px;
+      }
+
+      .problem-left h1 {
+        margin-top: 30px;
+        font-size: 110px;
+      }
+
+      .problem-left .lede {
+        width: 910px;
+        margin-top: 38px;
+        font-size: 32px;
+      }
+
+      .problem-card {
+        position: relative;
+        height: 650px;
+        padding: 44px;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(255, 253, 247, 0.96), rgba(255, 253, 247, 0.8)),
+          url("../../screenshots/dashboard.png") top center / cover;
+      }
+
+      .problem-card::after {
+        position: absolute;
+        right: -70px;
+        bottom: -95px;
+        width: 390px;
+        height: 390px;
+        border: 70px solid var(--coral);
+        border-radius: 50%;
+        opacity: 0.2;
+        content: "";
+      }
+
+      .problem-card .question {
+        margin-top: 35px;
+        font-family: var(--serif);
+        font-size: 44px;
+        font-weight: 800;
+        line-height: 1.08;
+      }
+
+      .problem-card .answer {
+        margin-top: 38px;
+        padding-top: 28px;
+        border-top: 2px solid var(--ink);
+        color: var(--muted);
+        font-size: 26px;
+        line-height: 1.3;
+      }
+
+      .workflow-title {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+
+      .workflow-title h1 {
+        width: 1200px;
+        margin-top: 25px;
+        font-size: 86px;
+      }
+
+      .workflow-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        margin-top: 70px;
+      }
+
+      .step {
+        position: relative;
+        min-height: 405px;
+        padding: 32px 28px;
+      }
+
+      .step-number {
+        display: grid;
+        width: 62px;
+        height: 62px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--green);
+        color: var(--white);
+        font-family: var(--serif);
+        font-size: 31px;
+        font-weight: 800;
+      }
+
+      .step h3 {
+        margin-top: 45px;
+        font-family: var(--serif);
+        font-size: 40px;
+        line-height: 1.02;
+      }
+
+      .step p {
+        margin-top: 22px;
+        color: var(--muted);
+        font-size: 23px;
+        line-height: 1.35;
+      }
+
+      .step-arrow {
+        position: absolute;
+        top: 61px;
+        right: -35px;
+        z-index: 10;
+        color: var(--green);
+        font-family: var(--serif);
+        font-size: 54px;
+        font-weight: 900;
+      }
+
+      .stop-note {
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        margin-top: 32px;
+        padding: 20px 26px;
+        border: 2px solid var(--ink);
+        background: var(--lime);
+        font-size: 25px;
+        font-weight: 800;
+      }
+
+      .stop-note strong {
+        font-family: var(--serif);
+        font-size: 34px;
+      }
+
+      .console-grid {
+        display: grid;
+        grid-template-columns: 515px 1fr;
+        gap: 42px;
+      }
+
+      .console-copy {
+        padding-top: 28px;
+      }
+
+      .console-copy h1 {
+        margin-top: 25px;
+        font-size: 83px;
+      }
+
+      .console-copy .lede {
+        margin-top: 30px;
+        font-size: 28px;
+      }
+
+      .mini-stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-top: 42px;
+      }
+
+      .mini-stat {
+        padding: 20px;
+        border-top: 2px solid var(--ink);
+      }
+
+      .mini-stat span {
+        display: block;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .mini-stat strong {
+        display: block;
+        margin-top: 8px;
+        font-family: var(--serif);
+        font-size: 37px;
+        line-height: 1;
+      }
+
+      .screenshot-frame {
+        position: relative;
+        overflow: hidden;
+        border: 3px solid var(--ink);
+        border-radius: 22px;
+        background: var(--white);
+        box-shadow: 0 9px 0 rgba(21, 22, 19, 0.16);
+      }
+
+      .screenshot-frame img {
+        display: block;
+        width: 100%;
+      }
+
+      .screenshot-frame .source-label {
+        position: absolute;
+        top: 15px;
+        right: 17px;
+        padding: 8px 11px;
+        border: 2px solid var(--ink);
+        border-radius: 4px;
+        background: var(--white);
+        font-size: 12px;
+      }
+
+      .console-shot {
+        height: 785px;
+      }
+
+      .console-shot img {
+        width: 100%;
+        transform: translateY(-165px);
+      }
+
+      .amount-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 34px;
+        margin-top: 76px;
+      }
+
+      .amount-card {
+        min-height: 535px;
+        padding: 38px 36px;
+      }
+
+      .amount-card .amount {
+        margin-top: 31px;
+        font-family: var(--serif);
+        font-size: 105px;
+        font-weight: 800;
+        letter-spacing: -0.07em;
+        line-height: 0.9;
+      }
+
+      .amount-card h3 {
+        margin-top: 39px;
+        font-family: var(--serif);
+        font-size: 35px;
+        line-height: 1.08;
+      }
+
+      .amount-card p {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 23px;
+        line-height: 1.34;
+      }
+
+      .amount-card.sample {
+        transform: rotate(-1deg);
+      }
+
+      .amount-card.intel {
+        transform: translateY(-14px) rotate(0.7deg);
+        background: var(--lime);
+      }
+
+      .amount-card.executed {
+        transform: rotate(1deg);
+        background: #fff;
+      }
+
+      .escrow-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 50px;
+      }
+
+      .escrow-copy h1 {
+        margin-top: 26px;
+        font-size: 87px;
+      }
+
+      .flow {
+        display: grid;
+        gap: 18px;
+        margin-top: 50px;
+      }
+
+      .flow-row {
+        display: grid;
+        grid-template-columns: 86px 1fr;
+        gap: 22px;
+        align-items: center;
+        padding: 19px 24px;
+        border: 2px solid var(--ink);
+        border-radius: 14px;
+        background: var(--white);
+      }
+
+      .flow-row b {
+        display: grid;
+        height: 54px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--green);
+        color: var(--white);
+        font-family: var(--serif);
+        font-size: 27px;
+      }
+
+      .flow-row span {
+        font-size: 27px;
+        font-weight: 750;
+      }
+
+      .escrow-spec {
+        position: relative;
+        height: 704px;
+        padding: 45px;
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--white);
+      }
+
+      .escrow-spec::after {
+        position: absolute;
+        right: -90px;
+        bottom: -120px;
+        width: 400px;
+        height: 400px;
+        border: 60px solid var(--green);
+        border-radius: 50%;
+        opacity: 0.38;
+        content: "";
+      }
+
+      .escrow-spec .source-label {
+        color: rgba(255, 255, 255, 0.62);
+      }
+
+      .spec-value {
+        margin-top: 68px;
+        font-family: var(--serif);
+        font-size: 66px;
+        font-weight: 800;
+        line-height: 0.96;
+      }
+
+      .spec-line {
+        margin-top: 27px;
+        padding-top: 17px;
+        border-top: 1px solid rgba(255, 255, 255, 0.24);
+        color: rgba(255, 255, 255, 0.68);
+        font-family: var(--mono);
+        font-size: 17px;
+        line-height: 1.45;
+        text-transform: uppercase;
+      }
+
+      .intelligence-grid {
+        display: grid;
+        grid-template-columns: 1fr 640px;
+        gap: 45px;
+      }
+
+      .intelligence-copy h1 {
+        margin-top: 24px;
+        font-size: 82px;
+      }
+
+      .metric-list {
+        display: grid;
+        gap: 18px;
+        margin-top: 46px;
+      }
+
+      .metric-row {
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        align-items: center;
+        padding: 19px 25px;
+        border-top: 2px solid var(--ink);
+      }
+
+      .metric-row span {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 16px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .metric-row strong {
+        font-family: var(--serif);
+        font-size: 44px;
+      }
+
+      .receipt-shot {
+        height: 760px;
+      }
+
+      .receipt-shot img {
+        width: 100%;
+        transform: translateY(-80px);
+      }
+
+      .latency-layout h1 {
+        width: 1340px;
+        margin-top: 27px;
+        font-size: 96px;
+      }
+
+      .latency-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+        margin-top: 72px;
+      }
+
+      .latency-card {
+        padding: 42px 44px 36px;
+      }
+
+      .latency-card .number {
+        margin-top: 30px;
+        font-family: var(--serif);
+        font-size: 122px;
+        font-weight: 800;
+        letter-spacing: -0.06em;
+        line-height: 0.9;
+      }
+
+      .latency-card h3 {
+        margin-top: 25px;
+        font-size: 28px;
+      }
+
+      .latency-card p {
+        margin-top: 17px;
+        color: var(--muted);
+        font-size: 22px;
+        line-height: 1.35;
+      }
+
+      .latency-note {
+        margin-top: 33px;
+        padding: 21px 27px;
+        border-left: 8px solid var(--coral);
+        background: rgba(255, 105, 87, 0.12);
+        font-size: 25px;
+        font-weight: 700;
+      }
+
+      .decision-layout {
+        display: grid;
+        grid-template-columns: 1fr 620px;
+        gap: 42px;
+      }
+
+      .decision-copy h1 {
+        margin-top: 24px;
+        font-size: 90px;
+      }
+
+      .decision-result {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        margin-top: 34px;
+      }
+
+      .allow-badge {
+        padding: 16px 29px;
+        border: 3px solid var(--ink);
+        border-radius: 13px;
+        background: var(--lime);
+        font-family: var(--mono);
+        font-size: 52px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .score-zero {
+        font-family: var(--serif);
+        font-size: 51px;
+        font-weight: 800;
+      }
+
+      .gauge {
+        position: relative;
+        height: 80px;
+        margin-top: 50px;
+        border: 3px solid var(--ink);
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--lime) 0 65%, var(--coral) 65% 100%);
+        overflow: visible;
+      }
+
+      .zero-marker {
+        position: absolute;
+        top: -25px;
+        left: -8px;
+        display: grid;
+        width: 72px;
+        height: 124px;
+        place-items: center;
+        border: 3px solid var(--ink);
+        border-radius: 99px;
+        background: var(--ink);
+        color: var(--white);
+        font-family: var(--serif);
+        font-size: 34px;
+        font-weight: 800;
+      }
+
+      .threshold-marker {
+        position: absolute;
+        top: -18px;
+        left: 65%;
+        height: 110px;
+        border-left: 4px dashed var(--ink);
+      }
+
+      .threshold-marker span {
+        position: absolute;
+        top: -23px;
+        left: 13px;
+        font-family: var(--mono);
+        font-size: 17px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .decision-bottom {
+        margin-top: 58px;
+        padding: 25px;
+        border: 2px solid var(--ink);
+        background: var(--white);
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .decision-shot {
+        height: 750px;
+      }
+
+      .decision-shot img {
+        width: 100%;
+        transform: translateY(-320px);
+      }
+
+      .evidence-layout {
+        display: grid;
+        grid-template-columns: 1fr 590px;
+        gap: 45px;
+      }
+
+      .evidence-copy h1 {
+        margin-top: 24px;
+        font-size: 88px;
+      }
+
+      .evidence-copy .lede {
+        margin-top: 28px;
+        font-size: 27px;
+      }
+
+      .evidence-facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        margin-top: 40px;
+      }
+
+      .fact {
+        padding: 19px 20px;
+        border: 2px solid var(--ink);
+        background: var(--white);
+      }
+
+      .fact span {
+        display: block;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 14px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .fact strong {
+        display: block;
+        margin-top: 9px;
+        font-family: var(--mono);
+        font-size: 19px;
+        overflow-wrap: anywhere;
+      }
+
+      .json-card {
+        height: 725px;
+        padding: 30px 31px;
+        overflow: hidden;
+        background: #161915;
+        color: #dbe3d7;
+        font-family: var(--mono);
+        font-size: 18px;
+        line-height: 1.55;
+      }
+
+      .json-card .key {
+        color: #9bc9ac;
+      }
+
+      .json-card .string {
+        color: #f1d69d;
+      }
+
+      .json-card .number {
+        color: #ff8f7f;
+      }
+
+      .json-card .comment {
+        color: #8d978c;
+      }
+
+      .policy-layout h1 {
+        width: 1450px;
+        margin-top: 25px;
+        font-size: 88px;
+      }
+
+      .policy-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        margin-top: 66px;
+      }
+
+      .policy-card {
+        min-height: 480px;
+        padding: 36px;
+      }
+
+      .policy-word {
+        display: inline-block;
+        padding: 11px 18px;
+        border: 2px solid var(--ink);
+        border-radius: 7px;
+        font-family: var(--mono);
+        font-size: 28px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+      }
+
+      .policy-card h3 {
+        margin-top: 42px;
+        font-family: var(--serif);
+        font-size: 40px;
+        line-height: 1.05;
+      }
+
+      .policy-card ul {
+        margin: 27px 0 0;
+        padding-left: 24px;
+        color: var(--muted);
+        font-size: 22px;
+        line-height: 1.52;
+      }
+
+      .policy-card.block {
+        background: #ffe4de;
+      }
+
+      .policy-card.review {
+        background: #fff1c8;
+      }
+
+      .policy-card.allow {
+        background: #e3f9c3;
+      }
+
+      .tests-layout h1 {
+        margin-top: 24px;
+        font-size: 88px;
+      }
+
+      .tests-content {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 34px;
+        margin-top: 49px;
+      }
+
+      .terminal {
+        min-height: 590px;
+        padding: 34px 38px;
+        border: 3px solid var(--ink);
+        border-radius: 18px;
+        background: #101511;
+        color: #d8e6d9;
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 1.55;
+        box-shadow: 0 9px 0 rgba(21, 22, 19, 0.18);
+      }
+
+      .terminal .prompt {
+        color: #91caa4;
+      }
+
+      .terminal .pass {
+        color: #d3ff72;
+        font-weight: 800;
+      }
+
+      .terminal .muted {
+        color: #889188;
+      }
+
+      .test-summary {
+        display: grid;
+        gap: 18px;
+      }
+
+      .test-card {
+        padding: 28px 31px;
+      }
+
+      .test-card span {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 16px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .test-card strong {
+        display: block;
+        margin-top: 14px;
+        font-family: var(--serif);
+        font-size: 49px;
+        line-height: 1;
+      }
+
+      .test-card p {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 21px;
+        line-height: 1.35;
+      }
+
+      .run-layout {
+        display: grid;
+        grid-template-columns: 0.86fr 1.14fr;
+        gap: 43px;
+      }
+
+      .run-copy h1 {
+        margin-top: 24px;
+        font-size: 88px;
+      }
+
+      .run-copy .lede {
+        margin-top: 28px;
+        font-size: 27px;
+      }
+
+      .run-copy .note {
+        margin-top: 35px;
+        padding: 20px 23px;
+        border: 2px solid var(--ink);
+        background: var(--lime);
+        font-size: 23px;
+        font-weight: 700;
+      }
+
+      .run-terminal {
+        min-height: 680px;
+      }
+
+      .run-terminal code {
+        display: block;
+        margin: 0;
+        font: inherit;
+        white-space: pre;
+      }
+
+      .pending-layout {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+      }
+
+      .pending-copy h1 {
+        margin-top: 25px;
+        font-size: 100px;
+      }
+
+      .http-card {
+        position: relative;
+        margin-top: 37px;
+        padding: 36px;
+        border: 3px solid var(--ink);
+        background: #ffe2da;
+        overflow: hidden;
+      }
+
+      .http-card .code {
+        float: left;
+        margin-right: 28px;
+        font-family: var(--serif);
+        font-size: 104px;
+        font-weight: 900;
+        line-height: 0.9;
+      }
+
+      .http-card h3 {
+        font-family: var(--serif);
+        font-size: 35px;
+        line-height: 1.05;
+      }
+
+      .http-card p {
+        margin-top: 12px;
+        color: #6a493f;
+        font-family: var(--mono);
+        font-size: 17px;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+      }
+
+      .pending-notes {
+        margin-top: 36px;
+        padding-left: 27px;
+        border-left: 8px solid var(--coral);
+        font-size: 26px;
+        line-height: 1.42;
+      }
+
+      .ledger-card {
+        height: 707px;
+        padding: 39px;
+        background: var(--ink);
+        color: var(--white);
+      }
+
+      .ledger-card h3 {
+        margin-top: 24px;
+        font-family: var(--serif);
+        font-size: 42px;
+        line-height: 1.05;
+      }
+
+      .ledger-table {
+        margin-top: 40px;
+      }
+
+      .ledger-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 26px;
+        padding: 16px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.24);
+        font-size: 19px;
+      }
+
+      .ledger-row span {
+        color: rgba(255, 255, 255, 0.58);
+        font-family: var(--mono);
+        font-size: 15px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .ledger-row strong {
+        font-family: var(--mono);
+        font-size: 20px;
+        text-align: right;
+      }
+
+      .ledger-warning {
+        margin-top: 22px;
+        padding: 16px;
+        border: 2px solid var(--coral);
+        color: #ffd5ce;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.28;
+      }
+
+      .scene-close {
+        padding: 0;
+        background:
+          linear-gradient(90deg, rgba(8, 18, 13, 0.94), rgba(8, 18, 13, 0.71)),
+          url("../../screenshots/dashboard.png") center / cover;
+        color: var(--white);
+      }
+
+      .scene-close .close-content {
+        position: absolute;
+        top: 115px;
+        left: 104px;
+        width: 1450px;
+      }
+
+      .scene-close .brand {
+        margin-bottom: 105px;
+      }
+
+      .scene-close .brand-mark {
+        border-color: var(--white);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .scene-close h1 {
+        margin-top: 29px;
+        font-size: 119px;
+      }
+
+      .scene-close .close-lede {
+        width: 1240px;
+        margin-top: 36px;
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 32px;
+        line-height: 1.36;
+      }
+
+      .scene-close .close-tags {
+        display: flex;
+        gap: 15px;
+        margin-top: 46px;
+      }
+
+      .scene-close .pill {
+        border-color: rgba(255, 255, 255, 0.65);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--white);
+      }
+
+      .scene-close .footer {
+        border-color: rgba(255, 255, 255, 0.42);
+        color: rgba(255, 255, 255, 0.76);
+      }
+
+      .scene-close .pending {
+        color: #ff9d8e;
+      }
+
+      .scene-close .caption {
+        border-color: rgba(255, 255, 255, 0.72);
+        background: rgba(8, 18, 13, 0.82);
+        color: var(--white);
+      }
+
+      .scene-cover .topline,
+      .scene-close .topline {
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+    </style>
+  </head>
+  <body>
+    <section class="slide scene-cover" data-id="cover">
+      <div class="cover-copy">
+        <div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div>
+        <div class="eyebrow" style="color:#c9f443">TELEGRAPH H2 · APPS &amp; AGENTS</div>
+        <h1>VendorPay Guard</h1>
+        <h2 class="accent">Risk intelligence before money moves.</h2>
+        <p class="cover-lede">A working testnet payment-authorization gate for autonomous procurement agents.</p>
+        <div class="cover-chips">
+          <span class="pill">$0.01 x402 escrow</span>
+          <span class="pill">Deterministic policy</span>
+          <span class="pill">Auditable evidence</span>
+        </div>
+      </div>
+      <div class="caption">One auditable risk check before an autonomous agent releases a vendor payment.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="problem">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">The missing decision point</div></header>
+      <div class="problem-grid">
+        <div class="problem-left">
+          <span class="eyebrow green">01 · Problem</span>
+          <h1>Budget checks are not payment checks.</h1>
+          <p class="lede">An approved invoice can still point at an unfamiliar vendor, wallet, or transaction. Small agents also need a risk purchase without an API-key procurement cycle.</p>
+        </div>
+        <div class="card problem-card">
+          <span class="eyebrow">Agent asks</span>
+          <p class="question">“The $42 invoice is inside budget. Is this payment safe right now?”</p>
+          <p class="answer">Conventional spend controls answer the first sentence. VendorPay Guard adds a fresh transaction-risk answer at the last mile.</p>
+        </div>
+      </div>
+      <div class="caption">A budget check does not inspect the vendor, destination, or transaction risk.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="workflow">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">One guarded HTTP path</div></header>
+      <div class="workflow-title"><div><span class="eyebrow green">02 · Workflow</span><h1>Buy one answer. Apply one policy. Keep the proof.</h1></div><span class="pill">POST /api/evaluate</span></div>
+      <div class="workflow-grid">
+        <div class="card step"><div class="step-number">1</div><h3>Normalize vendor request</h3><p>Vendor, amount, purpose, threshold, and transaction evidence are validated.</p><span class="step-arrow">→</span></div>
+        <div class="card step"><div class="step-number">2</div><h3>Buy Telegraph intelligence</h3><p><span class="mono">TRANSACTION_RISK_GENERAL</span> runs through the x402 escrow path.</p><span class="step-arrow">→</span></div>
+        <div class="card step"><div class="step-number">3</div><h3>Apply deterministic policy</h3><p>The returned risk level and score become <b>allow</b>, <b>review</b>, or <b>block</b>.</p><span class="step-arrow">→</span></div>
+        <div class="card step"><div class="step-number">4</div><h3>Persist the decision</h3><p>Request, payer, miner, receipt, hashes, and decision stay together for audit.</p></div>
+      </div>
+      <div class="stop-note"><strong>Boundary</strong><span>The demo stops after an authorization result. It does not execute the $42 vendor transfer.</span></div>
+      <div class="caption">Request, buy intelligence, apply policy, persist evidence, then return a decision.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="console">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Working operator surface</div></header>
+      <div class="console-grid">
+        <div class="console-copy">
+          <span class="eyebrow green">03 · Console</span>
+          <h1>Every guardrail is visible.</h1>
+          <p class="lede">The captured console shows the live testnet network, payment rail, spend cap, risk threshold, request, decision trace, and audit trail.</p>
+          <div class="mini-stats">
+            <div class="mini-stat"><span>Network</span><strong>Sepolia</strong></div>
+            <div class="mini-stat"><span>Rail</span><strong>Escrow</strong></div>
+            <div class="mini-stat"><span>Per-check cap</span><strong>$0.01</strong></div>
+            <div class="mini-stat"><span>Threshold</span><strong>65</strong></div>
+          </div>
+        </div>
+        <div class="screenshot-frame console-shot"><span class="source-label">REAL SCREENSHOT · dashboard.png</span><img src="../../screenshots/dashboard.png" alt="VendorPay Guard dashboard" /></div>
+      </div>
+      <div class="caption">Working operator console: $0.01 cap, escrow rail, and a 65 risk threshold.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="boundaries">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Three amount boundaries</div></header>
+      <span class="eyebrow green">04 · Claim boundaries</span>
+      <h1 style="width:1580px;margin-top:24px;font-size:88px">Three amounts. Three different meanings.</h1>
+      <div class="amount-grid">
+        <div class="card amount-card sample"><span class="eyebrow">Vendor invoice</span><div class="amount">$42</div><h3>Sample risk input</h3><p>The DataForge request and Base transaction are supplied as evidence for the risk check.</p></div>
+        <div class="card amount-card intel"><span class="eyebrow">Telegraph call</span><div class="amount">$0.01</div><h3>Accepted testnet request</h3><p>The escrow request reports 10,000 uUSDC. The ledger observation is unbilled while final proof is pending.</p></div>
+        <div class="card amount-card executed"><span class="eyebrow">Vendor transfer</span><div class="amount">$0</div><h3>Executed by this demo</h3><p>The API returns an authorization for the calling system. No vendor payment is sent.</p></div>
+      </div>
+      <div class="caption">$42 is sample risk input. $0.01 is the live testnet intelligence call. No vendor transfer is executed.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="escrow">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">x402 escrow integration</div></header>
+      <div class="escrow-grid">
+        <div class="escrow-copy">
+          <span class="eyebrow green">05 · Paid intelligence</span>
+          <h1>The cap is checked before signing.</h1>
+          <div class="flow">
+            <div class="flow-row"><b>1</b><span>POST the intent to the Telegraph node</span></div>
+            <div class="flow-row"><b>2</b><span>Receive and validate the x402 payment challenge</span></div>
+            <div class="flow-row"><b>3</b><span>Reject any challenge above the configured cap</span></div>
+            <div class="flow-row"><b>4</b><span>Retry with the escrow payment payload</span></div>
+          </div>
+        </div>
+        <div class="card escrow-spec">
+          <span class="source-label">evidence/live-call.json</span>
+          <div class="spec-value">TRANSACTION_<br />RISK_GENERAL</div>
+          <div class="spec-line">Network · Ethereum Sepolia<br />Network ID · eip155:11155111<br />Scheme · escrow<br />Cap · MAX_INTELLIGENCE_SPEND_UUSDC<br />Status · pending_epoch_finalization</div>
+        </div>
+      </div>
+      <div class="caption">TRANSACTION_RISK_GENERAL over x402 escrow, capped before signing.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="intelligence">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Miner, level, score</div></header>
+      <div class="intelligence-grid">
+        <div class="intelligence-copy">
+          <span class="eyebrow green">06 · Intelligence result</span>
+          <h1>The ranked answer is visible.</h1>
+          <div class="metric-list">
+            <div class="metric-row"><span>Selected miner</span><strong>20260828</strong></div>
+            <div class="metric-row"><span>Receipt miner</span><strong>6255</strong></div>
+            <div class="metric-row"><span>Risk</span><strong class="green">LOW · 0 / 100</strong></div>
+            <div class="metric-row"><span>Provider</span><strong style="font-size:31px">PREFLIGHT Infrastructure Signals</strong></div>
+          </div>
+          <div class="latency-note">The response warns that the underlying risk signals were not included. The gate uses only the returned level and score.</div>
+        </div>
+        <div class="screenshot-frame receipt-shot"><span class="source-label">REAL SCREENSHOT · live-receipt.png</span><img src="../../screenshots/live-receipt.png" alt="Decision receipt showing miner and risk" /></div>
+      </div>
+      <div class="caption">Telegraph selected miner 20260828. The returned risk is LOW with score 0.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide latency-layout" data-id="latency">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Observed latency</div></header>
+      <span class="eyebrow green">07 · One recorded call</span>
+      <h1>Separate the application path from the intelligence payload.</h1>
+      <div class="latency-cards">
+        <div class="card latency-card"><span class="eyebrow">Application duration</span><div class="number">9,564 <small style="font-size:48px">ms</small></div><h3>Full x402 application call</h3><p>Recorded in <span class="mono">evidence/live-call.json</span>.</p></div>
+        <div class="card latency-card"><span class="eyebrow">Intelligence duration</span><div class="number">445 <small style="font-size:48px">ms</small></div><h3>Returned by the intelligence payload</h3><p>The provider timing is not the full payment path.</p></div>
+      </div>
+      <div class="latency-note">Single observed testnet run. These values are evidence, not p50/p95 claims.</div>
+      <div class="caption">Observed once: 9,564 ms full application call and 445 ms intelligence duration.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="decision">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Deterministic decision</div></header>
+      <div class="decision-layout">
+        <div class="decision-copy">
+          <span class="eyebrow green">08 · Decision</span>
+          <h1>Zero is below sixty-five.</h1>
+          <div class="decision-result"><span class="allow-badge">ALLOW</span><span class="score-zero">Risk 0.0 / 100</span></div>
+          <div class="gauge"><span class="zero-marker">0</span><span class="threshold-marker"><span>THRESHOLD 65</span></span></div>
+          <div class="decision-bottom"><b>ALLOW is an authorization.</b><br />The calling system may proceed under its own controls. This demo does not execute the $42 vendor payment.</div>
+        </div>
+        <div class="screenshot-frame decision-shot"><span class="source-label">REAL SCREENSHOT · live-receipt.png</span><img src="../../screenshots/live-receipt.png" alt="Allow decision trace" /></div>
+      </div>
+      <div class="caption">0 is below threshold 65, so the policy returns ALLOW as an authorization for the caller.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="evidence">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Receipt and evidence</div></header>
+      <div class="evidence-layout">
+        <div class="evidence-copy">
+          <span class="eyebrow green">09 · Audit trail</span>
+          <h1>The decision stays with its purchase.</h1>
+          <p class="lede">The sanitized evidence record links the vendor request to the payer, receipt, miner, risk answer, and authorization. It is loaded again by a new store instance in the tests.</p>
+          <div class="evidence-facts">
+            <div class="fact"><span>Recorded</span><strong>2026-12-01<br />19:56:27.952Z</strong></div>
+            <div class="fact"><span>Epoch</span><strong>96 · settlement epoch</strong></div>
+            <div class="fact"><span>Payer</span><strong>0xd067…cece1</strong></div>
+            <div class="fact"><span>Raw evidence SHA-256</span><strong>99e0902766ff…5d0c6f</strong></div>
+          </div>
+          <p class="lede" style="margin-top:28px;font-size:22px">Source: <span class="mono">evidence/live-call.json</span> and <span class="mono">data/evidence.jsonl</span></p>
+        </div>
+        <div class="card json-card"><span class="comment">// sanitized from evidence/live-call.json</span><br />{<br />&nbsp;&nbsp;<span class="key">"status"</span>: <span class="string">"pending_epoch_finalization"</span>,<br />&nbsp;&nbsp;<span class="key">"recordId"</span>: <span class="string">"39b452ff-…-870c"</span>,<br />&nbsp;&nbsp;<span class="key">"network"</span>: <span class="string">"Ethereum Sepolia"</span>,<br />&nbsp;&nbsp;<span class="key">"paymentScheme"</span>: <span class="string">"escrow"</span>,<br />&nbsp;&nbsp;<span class="key">"minerId"</span>: <span class="string">"20260828"</span>,<br />&nbsp;&nbsp;<span class="key">"receiptMiner"</span>: <span class="string">"6255"</span>,<br />&nbsp;&nbsp;<span class="key">"decision"</span>: <span class="string">"allow"</span>,<br />&nbsp;&nbsp;<span class="key">"costUsd"</span>: <span class="number">0.01</span>,<br />&nbsp;&nbsp;<span class="key">"applicationDurationMs"</span>: <span class="number">9564</span>,<br />&nbsp;&nbsp;<span class="key">"intelligenceDurationMs"</span>: <span class="number">445</span>,<br />&nbsp;&nbsp;<span class="key">"signalHash"</span>:<br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"0xb022b24e05c3767a7b0b96</span><br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">c1326f48f37e115d84032373</span><br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">efc0ef7b460c9a351d"</span>,<br />&nbsp;&nbsp;<span class="key">"receiptHash"</span>:<br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">"0x6c24330c8854ccad57431</span><br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">be6e357e94cf0ae15f744ef5</span><br />&nbsp;&nbsp;&nbsp;&nbsp;<span class="string">05c6f22550e61408a9e"</span><br />}</div>
+      </div>
+      <div class="caption">The decision is persisted with request, miner, risk, payer, hashes, latency, and receipt.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide policy-layout" data-id="policy">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Deterministic policy matrix</div></header>
+      <span class="eyebrow green">10 · Policy</span>
+      <h1>One response cannot quietly become an unsafe payment.</h1>
+      <div class="policy-grid">
+        <div class="card policy-card block"><span class="policy-word">BLOCK</span><h3>Dangerous or over threshold</h3><ul><li>Risk level high, critical, or severe</li><li>Score equal to or above operator threshold</li></ul></div>
+        <div class="card policy-card review"><span class="policy-word">REVIEW</span><h3>Ambiguous or medium risk</h3><ul><li>Risk level medium or elevated</li><li>Unsupported response shape</li></ul></div>
+        <div class="card policy-card allow"><span class="policy-word">ALLOW</span><h3>Lower risk under policy</h3><ul><li>Score below the configured threshold</li><li>No blocked risk level</li></ul></div>
+      </div>
+      <div class="caption">A deterministic matrix handles risky, ambiguous, and lower-risk responses.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide tests-layout" data-id="tests">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Remote verification</div></header>
+      <span class="eyebrow green">11 · Tests</span>
+      <h1>The full local behavior passes on a clean remote checkout.</h1>
+      <div class="tests-content">
+        <div class="terminal">
+          <div><span class="prompt">agent-free-01:~/vendorpay-guard$</span> npm test</div>
+          <div class="muted">TAP version 13</div>
+          <div><span class="pass">ok 1</span> defaults to the escrow payment scheme</div>
+          <div><span class="pass">ok 2</span> keeps exact as an explicit opt-in</div>
+          <div><span class="pass">ok 3</span> persists evidence newest first</div>
+          <div><span class="pass">ok 4–10</span> validation · allow · review · block</div>
+          <div class="muted">────────────────────────────</div>
+          <div><span class="pass">tests 10 · pass 10 · fail 0</span></div>
+          <br />
+          <div><span class="prompt">$</span> node --check src/server.mjs <span class="pass">✓</span></div>
+          <div><span class="prompt">$</span> node --check public/app.js <span class="pass">✓</span></div>
+          <div><span class="prompt">$</span> npm run verify</div>
+          <div>{ "ok": true, "browserErrors": [] }</div>
+        </div>
+        <div class="test-summary">
+          <div class="card test-card"><span>Unit tests</span><strong>10 / 10</strong><p>Zero failures, cancellations, or skips.</p></div>
+          <div class="card test-card"><span>Syntax checks</span><strong>2 / 2</strong><p>Server and browser entry points parse.</p></div>
+          <div class="card test-card"><span>Playwright</span><strong>OK</strong><p>Dashboard loaded with no browser errors.</p></div>
+        </div>
+      </div>
+      <div class="caption">Remote verification on agent-free-01: 10/10 tests passed and the browser check reported no errors.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="run">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Run and verify</div></header>
+      <div class="run-layout">
+        <div class="run-copy">
+          <span class="eyebrow green">12 · Run it</span>
+          <h1>A small surface, easy to replay.</h1>
+          <p class="lede">Requirements: Node.js 22 or newer and a funded testnet wallet for a new paid evaluation.</p>
+          <div class="note">The server binds to <span class="mono">127.0.0.1</span>. Secrets stay in the ignored <span class="mono">.env</span> file.</div>
+        </div>
+        <div class="terminal run-terminal"><code><span class="prompt"># from the project root</span>
+  npm install
+  cp .env.example .env
+
+  <span class="muted"># add a funded Ethereum Sepolia testnet wallet
+  # never commit .env</span>
+
+  npm test
+  npm start
+
+  <span class="pass">→ open http://127.0.0.1:4173</span>
+
+  <span class="prompt"># repeat the browser verification</span>
+  npm run verify</code></div>
+      </div>
+      <div class="caption">Node.js 22+, a funded testnet wallet, npm test, npm start, then localhost:4173.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide" data-id="pending">
+      <header class="topline"><div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div><div class="scene-label">Proof boundary</div></header>
+      <div class="pending-layout">
+        <div class="pending-copy">
+          <span class="eyebrow" style="color:#9a321f">13 · Final epoch proof pending</span>
+          <h1>Accepted is not final settlement.</h1>
+          <div class="http-card"><div class="code">404</div><h3>No block recorded for Epoch 96</h3><p>GET /v1/blocks/96/deliveries/<br />0x6c24330c…61408a9e</p></div>
+          <p class="pending-notes">The evidence file was recorded at <b>2026-12-01 19:56:27.952Z</b>. A later ledger observation reported active Epoch 95. The delivery endpoint remained HTTP 404.</p>
+        </div>
+        <div class="card ledger-card">
+          <span class="source-label">evidence/live-call.json</span>
+          <h3>Claim boundary</h3>
+          <div class="ledger-table">
+            <div class="ledger-row"><span>Network</span><strong>Ethereum Sepolia</strong></div>
+            <div class="ledger-row"><span>Payment scheme</span><strong>escrow</strong></div>
+            <div class="ledger-row"><span>Recorded cost</span><strong>$0.01 · 10000 uUSDC</strong></div>
+            <div class="ledger-row"><span>Ledger observation</span><strong>unbilled 10000 uUSDC</strong></div>
+            <div class="ledger-row"><span>Epoch proof</span><strong>HTTP 404 · pending</strong></div>
+            <div class="ledger-row"><span>Vendor payment</span><strong>not executed</strong></div>
+          </div>
+          <div class="ledger-warning">The node accepted the request and returned a receipt header. Final delivery and Merkle proof remain unproven.</div>
+        </div>
+      </div>
+      <div class="caption">Accepted is not final settlement. Epoch 96 still returns HTTP 404.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <section class="slide scene-close" data-id="close">
+      <div class="close-content">
+        <div class="brand"><span class="brand-mark">VP</span><span>VendorPay Guard</span></div>
+        <div class="eyebrow" style="color:#c9f443">TELEGRAPH H2 · APPS &amp; AGENTS</div>
+        <h1>Check the payment.<br />Keep the proof.</h1>
+        <p class="close-lede">A policy-enforced intelligence purchase and an auditable authorization record at the last mile of autonomous procurement.</p>
+        <div class="close-tags"><span class="pill">$0.01 escrow</span><span class="pill">LOW · 0</span><span class="pill">ALLOW</span><span class="pill">10 / 10 tests</span></div>
+      </div>
+      <div class="caption">VendorPay Guard: a policy-enforced, evidence-backed check before vendor money moves.</div>
+      <div class="footer"><span>VendorPay Guard · Telegraph H2</span><span class="pending">Testnet only · Final epoch proof pending</span></div>
+    </section>
+
+    <script>
+      // Render one deterministic 16:9 frame per URL query so Chromium can capture each scene.
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const requestedScene = Number(new URLSearchParams(window.location.search).get("scene") ?? "0");
+      const selectedScene = Number.isInteger(requestedScene) && requestedScene >= 0 && requestedScene < slides.length ? requestedScene : 0;
+      slides.forEach((slide) => slide.classList.remove("active"));
+      slides[selectedScene].classList.add("active");
+      document.querySelectorAll(".footer .pending").forEach((element) => {
+        element.textContent = "TESTNET ONLY | Final epoch proof pending (epoch 96 · HTTP 404)";
+      });
+      document.title = `VendorPay Guard — scene ${selectedScene + 1}`;
+      window.sceneReady = Promise.all(
+        Array.from(document.images).map((image) => {
+          if (image.complete) return Promise.resolve();
+          return new Promise((resolve) => {
+            image.addEventListener("load", resolve, { once: true });
+            image.addEventListener("error", resolve, { once: true });
+          });
+        }),
+      );
+    </script>
+  </body>
+</html>

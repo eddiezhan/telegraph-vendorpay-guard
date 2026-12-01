@@ -1,0 +1,29 @@
+{
+  "name": "vendorpay-guard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Policy and risk gate for autonomous vendor payments",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "demo": "node scripts/demo.mjs",
+    "fund:escrow": "node scripts/fund-escrow.mjs",
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@x402/core": "^2.32.0",
+    "@x402/evm": "^2.32.0",
+    "@x402/fetch": "^2.32.0",
+    "viem": "^2.58.8"
+  },
+  "overrides": {
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.57.0"
+  }
+}
